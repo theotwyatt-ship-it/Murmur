@@ -1,1 +1,17 @@
-
+name: Build Murmur
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j 4
+      - run: |
+          cd build/Murmur_artefacts/Release/VST3
+          codesign --force --deep -s - Murmur.vst3
+          ditto -c -k --keepParent Murmur.vst3 "$GITHUB_WORKSPACE/Murmur.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Murmur-mac
+          path: Murmur.zip
